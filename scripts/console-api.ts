@@ -278,11 +278,14 @@ async function requestBody(request: IncomingMessage, limit = BODY_LIMIT): Promis
   if (!parsed.value || typeof parsed.value !== "object" || Array.isArray(parsed.value)) throw new Error("Request body must be a JSON object.");
   return parsed.value as Record<string, unknown>;
 }
-function requireLoopback(request: IncomingMessage): void {
-  const host = request.headers.host;
-  if (!host) throw new Error("API only accepts loopback requests.");
+/** True when the Host header names this machine's loopback interface. A loopback bind alone does not stop DNS rebinding. */
+export function isLoopbackHost(host: string | undefined): boolean {
+  if (!host) return false;
   const hostname = host.replace(/:\d+$/, "").replace(/^\[(.*)\]$/, "$1").toLowerCase();
-  if (!["127.0.0.1", "localhost", "::1"].includes(hostname)) throw new Error("API only accepts loopback requests.");
+  return ["127.0.0.1", "localhost", "::1"].includes(hostname);
+}
+function requireLoopback(request: IncomingMessage): void {
+  if (!isLoopbackHost(request.headers.host)) throw new Error("API only accepts loopback requests.");
 }
 function requireLocalSameOrigin(request: IncomingMessage): void {
   requireLoopback(request);

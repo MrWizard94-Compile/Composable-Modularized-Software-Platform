@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import esbuild from "esbuild";
-import { chromium } from "playwright";
+import { chromium, type Browser } from "playwright";
 import { templateGuest, wasiGuest } from "../src/foundations/wasm-build.ts";
 import type { BrowserBoundaryReport, BrowserServiceAuthority } from "./browser-compose-entry.ts";
 
@@ -17,6 +17,12 @@ const types: Record<string, string> = {
   ".wasm": "application/wasm",
   ".json": "application/json; charset=utf-8",
 };
+
+/** Close only a listening server, so a failure before listen() is not masked by ERR_SERVER_NOT_RUNNING. */
+function closeServer(server: Server): Promise<void> {
+  if (!server.listening) return Promise.resolve();
+  return new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+}
 
 function listen(server: Server): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -63,8 +69,9 @@ export async function runBrowserWasmCheck(): Promise<void> {
     response.end(readFileSync(path));
   });
   const port = await listen(server);
-  const browser = await chromium.launch({ args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  let browser: Browser | undefined;
   try {
+    browser = await chromium.launch({ args: ["--no-sandbox", "--disable-dev-shm-usage"] });
     const page = await browser.newPage();
     const failed: string[] = [];
     page.on("pageerror", (error) => failed.push(error.message));
@@ -113,8 +120,11 @@ export async function runBrowserWasmCheck(): Promise<void> {
       throw new Error(`Browser guest accepted a forbidden import: ${JSON.stringify(result.bad)}`);
     }
   } finally {
-    await browser.close();
-    await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+    try {
+      await browser?.close();
+    } finally {
+      await closeServer(server);
+    }
   }
 }
 
@@ -247,7 +257,7 @@ export async function runBrowserCompositionCheck(): Promise<void> {
       await browser.close();
     }
   } finally {
-    await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+    await closeServer(server);
     rmSync(dir, { recursive: true, force: true });
   }
 }
@@ -352,7 +362,7 @@ export async function runBrowserSimulationCheck(): Promise<BrowserSimReport> {
       await browser.close();
     }
   } finally {
-    await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+    await closeServer(server);
     rmSync(dir, { recursive: true, force: true });
   }
 }

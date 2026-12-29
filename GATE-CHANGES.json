@@ -45,6 +45,33 @@
       "reason": "Change only the suite display name. All package integrity assertions and binary preimages remain identical.",
       "evidence": "Compare dfbe533 to 8cacaff. Run 50086853680 exercised renamed Windows resources and packaging. Runs 50088321118 and 50088321132 cover the subsequent profile and prototype changes.",
       "approved_by": "Human Director authorized the full CMSP rename. No gate relaxation authorized or applied."
+    },
+    {
+      "path": ".github/workflows/aether-cgp-rebuild.yml",
+      "kinds": [
+        "gate-line-removed"
+      ],
+      "reason": "External review 2026-12-28 finding F3: replace mutable action tags with the commit SHA each tag resolved to on 2026-12-29 (tag kept as a comment) and add top-level contents: read permissions. No job, step, command, condition or matrix entry changed; the release job keeps its own permissions block.",
+      "evidence": "SHAs resolved with git ls-remote against each actions repository. CI result for this commit is checked on staging before any promotion to main.",
+      "approved_by": "Rob (Human Director), 2026-12-29 chat: 'Fantastic, apply fixes to your findings.' That approval did not name this gate file specifically; reviewer should confirm."
+    },
+    {
+      "path": ".github/workflows/foundations.yml",
+      "kinds": [
+        "gate-line-removed"
+      ],
+      "reason": "External review 2026-12-28 finding F3: replace mutable action tags with the commit SHA each tag resolved to on 2026-12-29 (tag kept as a comment) and add top-level contents: read permissions. No job, step, command, condition or matrix entry changed; the release job keeps its own permissions block.",
+      "evidence": "SHAs resolved with git ls-remote against each actions repository. CI result for this commit is checked on staging before any promotion to main.",
+      "approved_by": "Rob (Human Director), 2026-12-29 chat: 'Fantastic, apply fixes to your findings.' That approval did not name this gate file specifically; reviewer should confirm."
+    },
+    {
+      "path": ".github/workflows/wit-prototype.yml",
+      "kinds": [
+        "gate-line-removed"
+      ],
+      "reason": "External review 2026-12-28 finding F3: replace mutable action tags with the commit SHA each tag resolved to on 2026-12-29 (tag kept as a comment) and add top-level contents: read permissions. No job, step, command, condition or matrix entry changed; the release job keeps its own permissions block.",
+      "evidence": "SHAs resolved with git ls-remote against each actions repository. CI result for this commit is checked on staging before any promotion to main.",
+      "approved_by": "Rob (Human Director), 2026-12-29 chat: 'Fantastic, apply fixes to your findings.' That approval did not name this gate file specifically; reviewer should confirm."
     }
   ]
 }

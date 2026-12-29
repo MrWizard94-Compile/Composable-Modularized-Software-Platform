@@ -2,7 +2,7 @@ import { createServer, type Server } from "node:http";
 import { lstatSync, readFileSync } from "node:fs";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createConsoleApiHandler, type ConsoleApiOptions } from "./console-api.ts";
+import { createConsoleApiHandler, isLoopbackHost, type ConsoleApiOptions } from "./console-api.ts";
 
 const contentTypes: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -25,6 +25,16 @@ export function createConsoleServer(options: ConsoleServerOptions = {}): Console
   const api = createConsoleApiHandler(options);
   const root = resolve(options.consoleRoot ?? fileURLToPath(new URL("../dist/console/", import.meta.url)));
   const server = createServer(async (request, response) => {
+    // Every route, reads and static assets included, refuses a non-loopback Host.
+    if (!isLoopbackHost(request.headers.host)) {
+      response.writeHead(403, {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+      });
+      response.end(JSON.stringify({ ok: false, error: "API only accepts loopback requests." }));
+      return;
+    }
     let pathname: string;
     try {
       pathname = decodeURIComponent(new URL(request.url ?? "/", "http://127.0.0.1").pathname);

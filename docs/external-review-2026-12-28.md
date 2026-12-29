@@ -180,3 +180,19 @@ release step, which makes the current state hard to scan.
 
 Review run under the WPAI Constitution frozen at `6c4995cc6e5c`; none of the
 items above has been applied.
+
+## Follow-up, 2026-12-29
+
+**Correction to F2.** The finding said a launch failure leaked the test server
+in three functions of `scripts/browser-wasm.ts`. That was wrong for two of
+them: `runBrowserCompositionCheck` and `runBrowserSimulationCheck` already close
+the server in an outer `finally`. Only `runBrowserWasmCheck` leaked. It is
+fixed, and a regression test now fails against the old code. A smaller related
+problem in the other two is also fixed: a failure before `listen()` made
+`server.close` reject, which hid the original error and skipped removal of the
+temporary directory.
+
+**Status of the other findings.** F1 (Host check on every route), F3 (workflow
+permissions and commit-pinned actions) and F4 (Constitution pointer) are
+addressed in the commit that adds this note. Still open: the `curl | sh` rustup
+install and `npm ci --no-audit` under F3, and F5.
